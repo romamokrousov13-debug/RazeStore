@@ -43,13 +43,19 @@ button:active,.btn:active{transform:scale(1.07)}
 .lg-rim{background:conic-gradient(from 20deg,#fff2,#3dffb055,#2a6bff99,#fff1 40%,#fff9 53%,#ffe06655,#fff1 72%,#fff9 90%,#fff2);box-shadow:none}
 
 h1{font-size:26px}b,h3,h2,.blue{font-weight:400}.lg-item{font-size:9.5px}.card{gap:10px}.card .btn,.card button{padding:9px 12px;font-size:11px}.t{overflow-wrap:anywhere}.t small{font-size:11px;line-height:1.5}
+#snow{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:120}
+#sheet>*{flex:none}.ico.big{width:132px;height:132px;border-radius:32px;font-size:62px;margin:0 auto 14px}
+.name{text-align:center;margin:0;font-size:22px;font-weight:400}.dev{text-align:center;opacity:.6;font-size:11px;margin:8px 0 18px}
+.btn.wide,button.wide{display:block;width:100%;text-align:center;padding:16px;border-radius:20px;font-size:14px}
+.stats{display:flex;margin-top:14px;padding:14px 0;border-radius:24px;background:var(--glass);box-shadow:inset 0 1px 1px #fff5}
+.stats div{flex:1;text-align:center}.stats div+div{border-left:1px solid #8884}.stats b{display:block;font-size:15px}.stats small{display:block;opacity:.6;font-size:10px;margin-top:6px}
 </style></head><body>
 <main><h1 id="h">Raze Store</h1>
 <input id="q" type="search" placeholder="Поиск приложений" hidden>
 <div id="home"><div id="cats"></div></div>
 <div id="list"></div>
 <div id="info" hidden><div class="card"><div class="t"><b>Raze Store · версия 1.0</b><small>Тема меняется вместе с темой телефона.</small></div></div><div class="card"><div class="t">Автор: <a href="https://t.me/midibo" target="_blank" rel="noopener" style="color:var(--acc)">Raze</a></div></div></div>
-</main><div id="sheet"></div>
+</main><canvas id="snow"></canvas><div id="sheet"></div>
 <nav class="lg" aria-label="Разделы">
   <div class="lg-bg"></div>
   <div class="lg-row lg-white"></div>
@@ -159,7 +165,9 @@ const $=s=>document.querySelector(s);
 let APPS=[
  {name:'YouPhone',cat:'Игры',version:'10.5',best:true,icon:'📱',color:'#111',img:'images/youphoneicon.png',screens:[1,2,3].map(n=>'images/youphone'+n+'.png'),apk:'download/YouPhone_v10.5.0_.apk',short:'Создайте свой бренд смартфонов',about:'YouPhone Studio — конструктор смартфонов и планшетов. Основайте свой бренд и соберите устройство мечты.\n\n• Свои бренды и линейки\n• Дизайн спинки, камеры и мини-экран\n• Расцветки, обои и темы YouOS\n• Дизайн коробки и 3D-осмотр\n• Рейтинг и отзывы блогеров'},
  {name:'Glass Calc',cat:'Инструменты',version:'4.0',best:true,icon:'🧮',color:'#0a84ff',img:'images/glasscalcicon.png',screens:[1,2,3].map(n=>'images/glasscalc'+n+'.png'),apk:'download/GlassCalc_v4.0_.apk',short:'Калькулятор в стиле liquid glass',about:'Калькулятор с двумя дизайнами: Liquid Glass и Material You.\n\n• Обычный и инженерный режимы\n• Конвертер величин и история\n• Свои цвета, шрифты и значки\n• Зимняя тема и плавные анимации\n• Работает без интернета'},
- {name:'Номерки Lite',cat:'Игры',version:'4.0',best:false,icon:'🚘',color:'#333',img:'images/nomerkiliteicon.png',screens:[1,2,3].map(n=>'images/nomerkilite'+n+'.png'),apk:'download/NomerkiLite_4.0_.apk',short:'Крутите и собирайте редкие номера',about:'Номерной Магнат Lite — крутите автомобильные номера и собирайте коллекцию.\n\n• Пять редкостей: от обычных до легенд\n• Инвентарь, избранное и продажа\n• Крафт номеров и бусты\n• Магазин с рамками и оформлением\n• Задания и статистика'}];
+ {name:'Номерки Lite',cat:'Игры',version:'4.0',best:false,icon:'🚘',color:'#333',img:'images/nomerkiliteicon.png',screens:[1,2,3].map(n=>'images/nomerkilite'+n+'.png'),apk:'download/NomerkiLite_4.0_.apk',short:'Крутите и собирайте редкие номера',about:'Номерной Магнат Lite — крутите автомобильные номера и собирайте коллекцию.\n\n• Пять редкостей: от обычных до легенд\n• Инвентарь, избранное и продажа\n• Крафт номеров и бусты\n• Магазин с рамками и оформлением\n• Задания и статистика'},
+ {name:'Glass Calendar',cat:'Инструменты',version:'1.0',best:false,icon:'📅',color:'#0a84ff',img:'images/glasscalendaricon.png',screens:[1,2,3].map(n=>'images/glasscalendar'+n+'.png'),apk:'download/Glass_Calendar.apk',short:'Календарь и события в стиле liquid glass',about:'Календарь в стиле liquid glass.\n\n• События с названием, временем и описанием\n• Ежегодный повтор для дней рождения\n• Быстрый выбор месяца и года\n• Свои цвета, шрифты, Material You и зима'},
+ {name:'Glass Notes',cat:'Инструменты',version:'1.0',best:false,icon:'📝',color:'#0a84ff',img:'images/glassnotesicon.png',screens:[1,2,3].map(n=>'images/glassnotes'+n+'.png'),apk:'download/Glass_Notes_v1.0_1798359259961.apk',short:'Заметки с избранным и корзиной',about:'Заметки в стиле liquid glass.\n\n• Поиск по заметкам\n• Избранное и корзина с восстановлением\n• Свои цвета и шрифты\n• Material You и зимняя тема'}];
 let cat='Все',tab=0,cur=null;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
 function icon(a){const i=el('div','ico',a.icon||a.name[0]);i.style.background=a.color||'var(--acc)';
@@ -173,13 +181,38 @@ function draw(){
  $('#list').replaceChildren(...found.map(card));if(!found.length)$('#list').append(el('p','',tab===1?'Здесь скоро появится подборка лучших приложений.':'Ничего не нашлось. Попробуйте другое слово.'));
  $('#cats').replaceChildren(...['Все',...new Set(APPS.map(a=>a.cat))].map(c=>{const b=el('button',c===cat?'blue':'',c);b.onclick=()=>{cat=c;draw()};return b}));
 }
-function open(a){cur=a;const s=$('#sheet'),back=el('button','','‹ Назад'),head=el('div','card'),t=el('div','t'),shots=el('div','shots'),tip=el('div','','Файл скачан? Нажмите на уведомление о загрузке, затем «Установить».');
- back.onclick=()=>history.back();t.append(el('b','',a.name),el('small','',a.cat+' · версия '+a.version));head.append(icon(a),t,get(a));tip.id='tip';
- if(a.screens)a.screens.forEach(src=>{const m=el('img');m.src=src;m.alt='Скриншот';shots.append(m)});else for(let i=1;i<=3;i++)shots.append(el('div','','Скриншот '+i));
- s.replaceChildren(back,head,tip,el('h3','','Скриншоты'),shots,el('h3','','Описание'),Object.assign(el('p','',a.about||a.short),{style:'white-space:pre-line;line-height:1.7'}));s.scrollTop=0;s.classList.add('on');history.pushState(1,'')}
+function open(a){cur=a;const s=$('#sheet'),back=el('button','','‹ Назад'),big=icon(a),b=get(a),stats=el('div','stats'),shots=el('div','shots'),tip=el('div','','Файл скачан? Нажмите на уведомление о загрузке, затем «Установить».');
+ back.onclick=()=>history.back();big.classList.add('big');b.classList.add('wide');tip.id='tip';
+ const stat=(v,l)=>{const d=el('div');d.append(el('b','',v),el('small','',l));stats.append(d);return d.firstChild};
+ stat(a.age||'0+','Возраст');const size=stat(a.size||'—','Размер');stat(a.version,'Версия');
+ if(!a.size&&a.apk)fetch(a.apk,{method:'HEAD'}).then(q=>{const n=+q.headers.get('content-length');if(q.ok&&n)size.textContent=(n/1048576).toFixed(1).replace('.',',')+' МБ'}).catch(()=>{});
+ (a.screens||[]).forEach(src=>{const m=el('img');m.src=src;m.alt='';m.onerror=()=>m.replaceWith(el('div','','Скриншот'));shots.append(m)});
+ s.replaceChildren(back,big,el('h2','name',a.name),el('div','dev',a.dev||'Raze.App'),b,tip,stats,el('h3','','Скриншоты'),shots,el('h3','','Описание'),Object.assign(el('p','',a.about||a.short),{style:'white-space:pre-line;line-height:1.7'}));
+ s.scrollTop=0;caps=new WeakMap();s.classList.add('on');history.pushState(1,'')}
 addEventListener('popstate',()=>$('#sheet').classList.remove('on'));
 $('.lg').addEventListener('tabchange',e=>{tab=e.detail.index;$('#h').textContent=['Raze Store','Лучшее','Поиск','О магазине'][tab];$('#q').hidden=tab!==2;$('#home').hidden=tab!==0;$('#list').hidden=tab===3;$('#info').hidden=tab!==3;draw();scrollTo(0,0)});
 $('#q').oninput=draw;draw();
+/* снег: хлопья везде, сугробы на верхних краях */
+const cv=$('#snow'),g=cv.getContext('2d'),dark=matchMedia('(prefers-color-scheme: dark)');let flakes=[],bits=[],caps=new WeakMap();
+function size(){const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;g.setTransform(d,0,0,d,0,0);
+ flakes=Array.from({length:60},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.7+Math.random()*1.4,v:.3+Math.random()*.6,p:Math.random()*6}))}
+const dot=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const targets=()=>document.querySelectorAll($('#sheet').classList.contains('on')?'#sheet .big':'.lg,#list .card,#cats button,#q,#info .card');
+function cap(e,limit){const b=e.getBoundingClientRect();if(!b.width||b.top>limit||b.bottom<0)return;
+ const c=Math.min(1,(caps.get(e)||0)+.002);caps.set(e,c);
+ const w=b.width,R=Math.min(e.classList.contains('lg')?b.height/2:parseFloat(getComputedStyle(e).borderTopLeftRadius)||0,b.height/2,w/2),m=Math.min(10,w/8),
+  edge=x=>{const d=Math.min(x,w-x);return b.top+(d<R?R-Math.sqrt(R*R-(R-d)**2):0)},h=e.classList.contains('big')?13:7;
+ g.beginPath();for(let x=m;x<=w-m;x+=3){const t=Math.min(1,(x-m)/18,(w-m-x)/18);g.lineTo(b.left+x,edge(x)-c*t*(h+1.6*Math.sin(x/17)+Math.sin(x/6)))}
+ for(let x=w-m;x>=m;x-=3)g.lineTo(b.left+x,edge(x)+2*c);g.fill()}
+function snow(t){const d=dark.matches;g.clearRect(0,0,innerWidth,innerHeight);
+ g.fillStyle=d?'#fff':'#8ea6c9';for(const f of flakes){f.y+=f.v;f.x+=Math.sin(t/1400+f.p)*.25;if(f.y>innerHeight){f.y=-4;f.x=Math.random()*innerWidth}g.globalAlpha=.4+f.r*.25;dot(f.x,f.y,f.r)}
+ g.globalAlpha=1;g.fillStyle=d?'#e9edf2':'#fff';g.shadowColor=d?'transparent':'#5a729955';g.shadowBlur=d?0:5;
+ const bar=$('.lg').getBoundingClientRect().top;targets().forEach(e=>cap(e,e.classList.contains('lg')||e.classList.contains('big')?innerHeight:bar-20));
+ bits=bits.filter(p=>p.y<innerHeight);for(const p of bits){p.vy+=.18;p.x+=p.vx;p.y+=p.vy;dot(p.x,p.y,p.r)}
+ g.shadowBlur=0;requestAnimationFrame(snow)}
+addEventListener('pointerdown',ev=>{for(const e of targets()){if(!e.contains(ev.target)||(caps.get(e)||0)<.25)continue;const b=e.getBoundingClientRect();
+ for(let i=0;i<24*caps.get(e);i++)bits.push({x:b.left+10+Math.random()*(b.width-20),y:b.top-3,vx:(Math.random()-.5)*3,vy:-Math.random()*2.5,r:1+Math.random()*2});caps.set(e,0)}});
+addEventListener('resize',size);size();requestAnimationFrame(snow);
 fetch('apps.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)&&d.length){APPS=d;draw()}}).catch(()=>{});
 })();
 </script></body></html>
